@@ -63,7 +63,13 @@ mvn clean package
 
 ### 5. 访问
 
-浏览器打开 `http://localhost:8080/aviation/`
+```text
+# IDEA 调试模式（上下文路径 project_war）
+http://localhost:8080/project_war/
+
+# WAR 包部署到 Tomcat（上下文路径 aviation）
+http://localhost:8080/aviation/
+```
 
 ### 默认账号
 
