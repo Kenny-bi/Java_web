@@ -16,6 +16,7 @@
         <a href="inventory.html" class="active">出入库管理</a>
         <a href="categories.html?v=20260716-2">分类管理</a>
         <a href="suppliers.html">供应商管理</a>
+        <a href="prediction.html">智能分析</a>
         <a href="profile.html">个人中心</a>
         <span class="user-info">欢迎, <span id="currentUser">管理员</span> | <a href="logout">退出</a></span>
     </nav>
@@ -81,6 +82,7 @@
     <script src="js/jquery-3.7.0.min.js"></script>
     <script>
         var user = sessionStorage.getItem('user');
+        if (!user) { location.href = 'index.html'; }
         if (user) {
             var u = JSON.parse(user);
             $('#currentUser').text(u.realName || u.username);

@@ -16,6 +16,7 @@
         <a href="inventory.html">出入库管理</a>
         <a href="categories.html?v=20260716-2">分类管理</a>
         <a href="suppliers.html">供应商管理</a>
+        <a href="prediction.html">智能分析</a>
         <a href="profile.html">个人中心</a>
         <span class="user-info">欢迎, <span id="currentUser">管理员</span> | <a href="logout">退出</a></span>
     </nav>
@@ -58,7 +59,7 @@
             <input type="hidden" id="editId">
             <div class="form-group"><label>元件编号 *</label><input type="text" id="partNumber" placeholder="如: AVS-004"></div>
             <div class="form-group"><label>元件名称 *</label><input type="text" id="name" placeholder="如: 红外温度传感器"></div>
-            <div class="form-group"><label>分类</label><select id="categoryId"></select></div>
+            <div class="form-group"><label>分类</label><div style="display:flex;gap:8px;"><select id="categoryId" style="flex:1;"></select><button type="button" class="btn btn-primary btn-sm" onclick="smartClassify()">智能识别</button></div></div>
             <div class="form-group"><label>供应商</label><select id="supplierId"><option value="">-- 请选择 --</option></select></div>
             <div class="form-group"><label>生产厂家</label><input type="text" id="manufacturer"></div>
             <div class="form-group"><label>规格型号</label><input type="text" id="spec"></div>
@@ -77,6 +78,7 @@
     <script src="js/jquery-3.7.0.min.js"></script>
     <script>
         var user = sessionStorage.getItem('user');
+        if (!user) { location.href = 'index.html'; }
         if (user) { $('#currentUser').text(JSON.parse(user).realName || JSON.parse(user).username); }
 
         function escapeHtml(value) {
@@ -204,6 +206,28 @@
         }
 
         function closeModal() { $('#componentModal').removeClass('show'); }
+
+        function smartClassify() {
+            var text = ($('#name').val() || '') + ' ' + ($('#spec').val() || '') + ' ' + ($('#description').val() || '');
+            text = text.trim();
+            if (!text) { alert('请先填写元件名称/规格/描述'); return; }
+            $.ajax({
+                url: 'prediction?action=classify',
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify({ text: text }),
+                processData: false,
+                success: function(res) {
+                    if (res.code !== 200) { alert(res.msg || '识别失败'); return; }
+                    var results = res.data.results || [];
+                    if (!results.length) { alert('未识别到分类'); return; }
+                    var top = results[0];
+                    $('#categoryId').val(top.category_id);
+                    alert('智能识别推荐分类：' + top.category_name + '（置信度 ' + (top.confidence*100).toFixed(1) + '%），可在下拉框手动修改');
+                },
+                error: function() { alert('AI 服务连接失败，请确认 Flask 服务(端口5000)已启动'); }
+            });
+        }
 
         var componentSaving = false;
 

@@ -403,12 +403,13 @@ body {
     padding: 0 var(--space-lg);
     display: flex;
     align-items: center;
-    height: 56px;
+    min-height: 56px;
     border-bottom: 1px solid var(--border-line);
     position: sticky;
     top: 0;
     z-index: 100;
     backdrop-filter: blur(8px);
+    flex-wrap: wrap;
 }
 .navbar h2 {
     font-family: var(--font-display);
@@ -425,7 +426,7 @@ body {
 .navbar a {
     color: var(--text-secondary);
     text-decoration: none;
-    padding: 0 var(--space-md);
+    padding: 0 10px;
     line-height: 56px;
     font-family: var(--font-mono);
     font-size: var(--text-caption);

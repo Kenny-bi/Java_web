@@ -333,4 +333,40 @@ public class InventoryRecordDao {
         }
         return list;
     }
+
+    /**
+     * 查询某元件按天累计库存序列（供库存预测用）
+     * 先按天汇总净变化（入库为正/出库为负），再用窗口函数累加得到每日累计库存。
+     * 返回字段: date, cumulative
+     */
+    public List<Map<String, Object>> findDailyCumulativeStock(int componentId) {
+        List<Map<String, Object>> list = new ArrayList<>();
+        Connection conn = null;
+        PreparedStatement pstmt = null;
+        ResultSet rs = null;
+        try {
+            conn = JDBCUtils.getConnection();
+            String sql = "SELECT dt, net_change, " +
+                    "SUM(net_change) OVER (ORDER BY dt) AS cumulative FROM (" +
+                    "SELECT DATE(create_time) AS dt, " +
+                    "SUM(CASE WHEN type = 'in' THEN quantity ELSE -quantity END) AS net_change " +
+                    "FROM inventory_records WHERE component_id = ? " +
+                    "GROUP BY DATE(create_time)" +
+                    ") t ORDER BY dt ASC";
+            pstmt = conn.prepareStatement(sql);
+            pstmt.setInt(1, componentId);
+            rs = pstmt.executeQuery();
+            while (rs.next()) {
+                Map<String, Object> item = new HashMap<>();
+                item.put("date", rs.getString("dt"));
+                item.put("cumulative", rs.getInt("cumulative"));
+                list.add(item);
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        } finally {
+            JDBCUtils.close(conn, pstmt, rs);
+        }
+        return list;
+    }
 }
