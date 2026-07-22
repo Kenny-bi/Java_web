@@ -3,10 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>航空电子元件库存管理系统 - 登录</title>
+    <title>Aviation Inventory · 航空电子元件库存管理系统</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body class="login-body">
@@ -23,7 +23,7 @@
             AVP-001 / 28V直流电源模块
         </div>
 
-        <span class="hero-tag">AVIATION // INVENTORY // v1.0</span>
+        <span class="hero-tag"><span class="pulse-dot green"></span>AVIATION // INVENTORY // v1.0</span>
 
         <h1 class="hero-title">
             Aviation
@@ -46,15 +46,15 @@
                 <span class="hero-stat-label">分类模块</span>
             </div>
             <div class="hero-stat">
-                <span class="hero-stat-value">4</span>
-                <span class="hero-stat-label">出入库记录</span>
+                <span class="hero-stat-value">AI</span>
+                <span class="hero-stat-label">智能分析</span>
             </div>
         </div>
     </div>
 
     <!-- 右侧登录卡 -->
     <div class="login-form-side">
-        <div class="login-container with-corners">
+        <div class="login-container">
             <div class="login-header">
                 <span class="label">// ACCESS CONTROL</span>
                 <h1>系统登录</h1>
@@ -72,14 +72,15 @@
                     <input type="password" id="password" placeholder="enter password" required>
                     <span class="error-message"></span>
                 </div>
-                <button type="submit" class="btn btn-primary btn-block">认 证 登 录</button>
+                <button type="submit" class="btn btn-primary btn-block">认证登录</button>
                 <p class="login-hint">默认账号: <code>admin</code> / <code>admin123</code></p>
-                <p class="login-hint">没有账号？<a href="register.html" style="color: var(--accent-cobalt-bright); text-decoration: none;">立即注册 →</a></p>
+                <p class="login-hint">没有账号？<a href="register.html" style="color: var(--primary-bright); text-decoration: none;">立即注册 →</a></p>
             </form>
         </div>
     </div>
 
     <script src="js/jquery-3.7.0.min.js"></script>
+    <script src="js/app.js"></script>
     <script>
         $(function() {
             $('#loginForm').on('submit', function(e) {
@@ -88,25 +89,19 @@
                 var password = $('#password').val().trim();
 
                 if (!username || !password) {
-                    alert('请输入用户名和密码');
+                    Aviation.toast('请输入用户名和密码', 'warning');
                     return;
                 }
 
-                $.ajax({
-                    url: 'login',
-                    type: 'POST',
-                    contentType: 'application/json',
-                    data: JSON.stringify({ username: username, password: password }),
-                    success: function(res) {
-                        if (res.code === 200) {
-                            window.sessionStorage && sessionStorage.setItem('user', JSON.stringify(res.data));
-                            window.location.href = 'dashboard.html';
-                        } else {
-                            alert(res.msg || '登录失败');
-                        }
-                    },
-                    error: function() {
-                        alert('服务器连接失败，请检查服务是否启动');
+                Aviation.requestJSON('login', {
+                    method: 'POST',
+                    data: { username: username, password: password }
+                }).then(function(r) {
+                    if (r.ok) {
+                        window.sessionStorage && sessionStorage.setItem('user', JSON.stringify(r.data));
+                        window.location.href = 'dashboard.html';
+                    } else {
+                        Aviation.toast(r.msg || '登录失败', 'error');
                     }
                 });
             });

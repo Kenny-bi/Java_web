@@ -2,95 +2,140 @@
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>航空电子元件库存管理系统 - 个人中心</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
     <nav class="navbar">
-        <h2>航材库存管理</h2>
-        <a href="dashboard.html">首页</a>
-        <a href="components.html">元件管理</a>
-        <a href="inventory.html">出入库管理</a>
-        <a href="categories.html?v=20260716-2">分类管理</a>
-        <a href="suppliers.html">供应商管理</a>
-        <a href="prediction.html">智能分析</a>
-        <a href="profile.html" class="active">个人中心</a>
-        <span class="user-info">欢迎, <span id="currentUser">管理员</span> | <a href="logout">退出</a></span>
+        <div class="nav-brand">
+            <span class="nav-logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg></span>
+            <span class="nav-title">Aviation Inventory<small>航材库存管理系统</small></span>
+        </div>
+        <div class="nav-menu">
+            <a href="dashboard.html">首页</a>
+            <a href="components.html">元件管理</a>
+            <a href="inventory.html">出入库管理</a>
+            <a href="categories.html">分类管理</a>
+            <a href="suppliers.html">供应商管理</a>
+            <a href="prediction.html">智能分析</a>
+            <a href="profile.html" class="active">个人中心</a>
+        </div>
+        <div class="nav-actions">
+            <span class="nav-clock" id="navClock">--:--:--</span>
+            <span class="nav-bell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span class="bell-dot"></span></span>
+            <div class="nav-user">
+                <span class="nav-avatar" id="navAvatar">A</span>
+                <span class="nav-username" id="navUsername">欢迎, <b>管理员</b></span>
+            </div>
+            <a href="logout" class="nav-logout">退出</a>
+        </div>
     </nav>
 
     <div class="main-content">
-        <div class="profile-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+        <div class="page-head reveal">
+            <div class="page-kicker">// PERSONAL TERMINAL</div>
+            <h1>个人中心</h1>
+            <p>飞行员 / 管理员身份终端 · 账户信息与安全设置</p>
+        </div>
 
-            <!-- 用户信息卡 -->
-            <div class="panel">
+        <div class="profile-grid">
+            <!-- 左侧：用户信息卡 -->
+            <div class="panel reveal">
                 <div class="panel-header">
                     <h3>用户信息</h3>
+                    <span class="panel-meta">// USER_PROFILE</span>
                 </div>
-                <div style="padding: 20px;">
-                    <div class="profile-row" style="display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--border-line); font-family: var(--font-mono); font-size: 13px;">
-                        <span style="color: var(--text-tertiary); letter-spacing: 0.05em;">// USERNAME</span>
-                        <span id="pUsername" style="color: var(--accent-cobalt-bright);">-</span>
+                <div class="terminal-card">
+                    <div class="terminal-row">
+                        <span class="k">// USERNAME</span>
+                        <span class="v mono" id="pUsername">-</span>
                     </div>
-                    <div class="profile-row" style="display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--border-line); font-family: var(--font-mono); font-size: 13px;">
-                        <span style="color: var(--text-tertiary); letter-spacing: 0.05em;">// REAL_NAME</span>
-                        <span id="pRealName" style="color: var(--text-primary);">-</span>
+                    <div class="terminal-row">
+                        <span class="k">// REAL_NAME</span>
+                        <span class="v" id="pRealName">-</span>
                     </div>
-                    <div class="profile-row" style="display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--border-line); font-family: var(--font-mono); font-size: 13px;">
-                        <span style="color: var(--text-tertiary); letter-spacing: 0.05em;">// ROLE</span>
+                    <div class="terminal-row">
+                        <span class="k">// ROLE</span>
                         <span id="pRole">-</span>
                     </div>
-                    <div class="profile-row" style="display: flex; justify-content: space-between; padding: 12px 0; font-family: var(--font-mono); font-size: 13px;">
-                        <span style="color: var(--text-tertiary); letter-spacing: 0.05em;">// CREATE_TIME</span>
-                        <span id="pCreateTime" style="color: var(--text-primary);">-</span>
+                    <div class="terminal-row">
+                        <span class="k">// CREATED_AT</span>
+                        <span class="v" id="pCreateTime">-</span>
+                    </div>
+                    <div class="terminal-row">
+                        <span class="k">// SYSTEM_STATUS</span>
+                        <span class="v success"><span class="pulse-dot green"></span> ONLINE</span>
                     </div>
                 </div>
             </div>
 
-            <!-- 修改密码卡 -->
-            <div class="panel">
+            <!-- 右侧：修改密码卡 -->
+            <div class="panel reveal">
                 <div class="panel-header">
                     <h3>修改密码</h3>
+                    <span class="panel-meta">// SECURITY</span>
                 </div>
-                <div style="padding: 20px;">
-                    <div class="form-group" style="margin-bottom: 16px;">
-                        <label style="display: block; margin-bottom: 6px; font-family: var(--font-mono); font-size: 12px; color: var(--text-secondary); letter-spacing: 0.05em; text-transform: uppercase;">原密码</label>
-                        <input type="password" id="oldPassword" style="width: 100%; padding: 8px 12px; background: var(--bg-base); border: 1px solid var(--border-line); border-radius: 2px; color: var(--text-primary); font-family: var(--font-mono); font-size: 13px;" placeholder="enter old password">
+                <div class="terminal-card">
+                    <div class="form-group">
+                        <label class="field-label">原密码</label>
+                        <input type="password" id="oldPassword" class="input" style="width:100%;" placeholder="Enter current password">
                     </div>
-                    <div class="form-group" style="margin-bottom: 16px;">
-                        <label style="display: block; margin-bottom: 6px; font-family: var(--font-mono); font-size: 12px; color: var(--text-secondary); letter-spacing: 0.05em; text-transform: uppercase;">新密码</label>
-                        <input type="password" id="newPassword" style="width: 100%; padding: 8px 12px; background: var(--bg-base); border: 1px solid var(--border-line); border-radius: 2px; color: var(--text-primary); font-family: var(--font-mono); font-size: 13px;" placeholder="enter new password">
+                    <div class="form-group">
+                        <label class="field-label">新密码</label>
+                        <input type="password" id="newPassword" class="input" style="width:100%;" placeholder="Enter new password" oninput="updateStrength()">
+                        <div class="pwd-strength" id="pwdStrength" data-level="0"><span></span><span></span><span></span><span></span></div>
+                        <div class="pwd-strength-label" id="pwdStrengthLabel">// 密码强度待评估</div>
                     </div>
-                    <div class="form-group" style="margin-bottom: 16px;">
-                        <label style="display: block; margin-bottom: 6px; font-family: var(--font-mono); font-size: 12px; color: var(--text-secondary); letter-spacing: 0.05em; text-transform: uppercase;">确认新密码</label>
-                        <input type="password" id="confirmNewPassword" style="width: 100%; padding: 8px 12px; background: var(--bg-base); border: 1px solid var(--border-line); border-radius: 2px; color: var(--text-primary); font-family: var(--font-mono); font-size: 13px;" placeholder="confirm new password">
+                    <div class="form-group">
+                        <label class="field-label">确认新密码</label>
+                        <input type="password" id="confirmNewPassword" class="input" style="width:100%;" placeholder="Confirm new password">
                     </div>
-                    <button class="btn btn-primary" onclick="changePassword()" style="width: 100%;">确认修改</button>
+                    <button class="btn btn-primary btn-block" onclick="changePassword()">确认修改</button>
                 </div>
             </div>
-
         </div>
     </div>
 
     <script src="js/jquery-3.7.0.min.js"></script>
+    <script src="js/app.js"></script>
     <script>
         var currentUser = null;
         var userStr = sessionStorage.getItem('user');
         if (!userStr) {
-            alert('请先登录');
             window.location.href = 'index.html';
         } else {
             currentUser = JSON.parse(userStr);
-            $('#currentUser').text(currentUser.realName || currentUser.username);
             $('#pUsername').text(currentUser.username);
             $('#pRealName').text(currentUser.realName || '-');
             var roleTag = currentUser.role === 'admin'
-                ? '<span class="tag tag-in">ADMIN</span>'
-                : '<span class="tag tag-low">OPERATOR</span>';
+                ? '<span class="badge badge-success">ADMIN</span>'
+                : '<span class="badge badge-warning">OPERATOR</span>';
             $('#pRole').html(roleTag);
             $('#pCreateTime').text(currentUser.createTime || '-');
+        }
+
+        // 密码强度评估
+        function updateStrength() {
+            var pwd = $('#newPassword').val();
+            var level = 0, label = '密码强度待评估', color = 'var(--text-tertiary)';
+            if (pwd.length === 0) { level = 0; }
+            else if (pwd.length < 6) { level = 1; label = '弱 · TOO SHORT'; color = 'var(--danger)'; }
+            else {
+                var hasLetter = /[a-zA-Z]/.test(pwd);
+                var hasDigit = /\d/.test(pwd);
+                var hasSym = /[^a-zA-Z0-9]/.test(pwd);
+                var kinds = (hasLetter?1:0) + (hasDigit?1:0) + (hasSym?1:0);
+                if (pwd.length >= 12 && kinds >= 3) { level = 4; label = '强 · STRONG'; color = 'var(--success)'; }
+                else if (pwd.length >= 10 && kinds >= 2) { level = 3; label = '中 · GOOD'; color = '#eab308'; }
+                else if (pwd.length >= 6) { level = 2; label = '一般 · FAIR'; color = 'var(--warning)'; }
+                else { level = 1; label = '弱 · WEAK'; color = 'var(--danger)'; }
+            }
+            $('#pwdStrength').attr('data-level', level);
+            $('#pwdStrengthLabel').text('// ' + label).css('color', color);
         }
 
         function changePassword() {
@@ -98,29 +143,19 @@
             var newPwd = $('#newPassword').val();
             var confirmPwd = $('#confirmNewPassword').val();
 
-            if (!oldPwd || !newPwd) { alert('请填写原密码和新密码'); return; }
-            if (newPwd !== confirmPwd) { alert('两次新密码不一致'); return; }
-            if (newPwd === oldPwd) { alert('新密码不能与原密码相同'); return; }
+            if (!oldPwd || !newPwd) { Aviation.toast('请填写原密码和新密码', 'warning'); return; }
+            if (newPwd !== confirmPwd) { Aviation.toast('两次新密码不一致', 'warning'); return; }
+            if (newPwd === oldPwd) { Aviation.toast('新密码不能与原密码相同', 'warning'); return; }
 
-            $.ajax({
-                url: 'user?action=changepwd',
-                type: 'POST',
-                contentType: 'application/json',
-                data: JSON.stringify({
-                    id: currentUser.id,
-                    oldPassword: oldPwd,
-                    newPassword: newPwd
-                }),
-                success: function(res) {
-                    if (res.code === 200) {
-                        alert('密码修改成功，请重新登录');
-                        sessionStorage.removeItem('user');
-                        window.location.href = 'logout';
-                    } else {
-                        alert(res.msg || '修改失败');
-                    }
-                },
-                error: function() { alert('服务器连接失败'); }
+            Aviation.requestJSON('user?action=changepwd', {
+                method: 'POST',
+                data: { id: currentUser.id, oldPassword: oldPwd, newPassword: newPwd }
+            }).then(function(r) {
+                if (r.ok) {
+                    Aviation.toast('密码修改成功，请重新登录', 'success');
+                    sessionStorage.removeItem('user');
+                    setTimeout(function() { window.location.href = 'logout'; }, 800);
+                } else { Aviation.toast(r.msg || '修改失败', 'error'); }
             });
         }
     </script>

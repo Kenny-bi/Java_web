@@ -2,23 +2,37 @@
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
-    <title>航空电子元件库存管理系统 - 仪表盘</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>航空电子元件库存管理系统 - 首页指挥中心</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
     <nav class="navbar">
-        <h2>航材库存管理</h2>
-        <a href="dashboard.html" class="active">首页</a>
-        <a href="components.html">元件管理</a>
-        <a href="inventory.html">出入库管理</a>
-        <a href="categories.html?v=20260716-2">分类管理</a>
-        <a href="suppliers.html">供应商管理</a>
-        <a href="prediction.html">智能分析</a>
-        <a href="profile.html">个人中心</a>
-        <span class="user-info">欢迎, <span id="currentUser">管理员</span> | <a href="logout">退出</a></span>
+        <div class="nav-brand">
+            <span class="nav-logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg></span>
+            <span class="nav-title">Aviation Inventory<small>航材库存管理系统</small></span>
+        </div>
+        <div class="nav-menu">
+            <a href="dashboard.html" class="active">首页</a>
+            <a href="components.html">元件管理</a>
+            <a href="inventory.html">出入库管理</a>
+            <a href="categories.html">分类管理</a>
+            <a href="suppliers.html">供应商管理</a>
+            <a href="prediction.html">智能分析</a>
+            <a href="profile.html">个人中心</a>
+        </div>
+        <div class="nav-actions">
+            <span class="nav-clock" id="navClock">--:--:--</span>
+            <span class="nav-bell" title="消息通知"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span class="bell-dot"></span></span>
+            <div class="nav-user">
+                <span class="nav-avatar" id="navAvatar">A</span>
+                <span class="nav-username" id="navUsername">欢迎, <b>管理员</b></span>
+            </div>
+            <a href="logout" class="nav-logout">退出</a>
+        </div>
     </nav>
 
     <div class="dash-container">
@@ -27,7 +41,7 @@
         <header class="dash-hero reveal">
             <div class="hero-meta">
                 <span class="hero-label">// AVIATION INVENTORY</span>
-                <span class="hero-label">// DASHBOARD v1.0</span>
+                <span class="hero-label">// COMMAND CENTER</span>
                 <span class="hero-label" id="heroDate">// LOADING...</span>
             </div>
 
@@ -41,40 +55,40 @@
 
             <div class="hero-decoration">
                 <span class="deco-line"></span>
-                <span class="deco-text">SYSTEM ONLINE</span>
+                <span class="deco-text"><span class="pulse-dot green"></span>SYSTEM ONLINE</span>
                 <span class="deco-line"></span>
             </div>
         </header>
 
-        <!-- ============ 大数字指标区 ============ -->
-        <section class="big-numbers">
-            <div class="big-num reveal" data-label="元件种类总数">
-                <div class="num-label">元件种类总数</div>
-                <div class="num-value" id="totalCount">0</div>
-                <div class="num-suffix">TYPES</div>
+        <!-- ============ KPI 数据看板 ============ -->
+        <section class="stats-row">
+            <div class="kpi-card reveal">
+                <div class="kpi-label">总库存量</div>
+                <div class="kpi-value"><span id="totalStock">0</span><span class="kpi-suffix">UNITS</span></div>
+                <div class="kpi-delta"><span class="pulse-dot green"></span>实时同步 · <span id="totalCount">0</span> 种元件</div>
             </div>
-            <div class="big-num reveal" data-label="库存总量">
-                <div class="num-label">库存总量</div>
-                <div class="num-value" id="totalStock">0</div>
-                <div class="num-suffix">UNITS</div>
+            <div class="kpi-card success reveal">
+                <div class="kpi-label"><span class="pulse-dot green"></span>今日入库</div>
+                <div class="kpi-value" style="color:var(--success)"><span id="todayIn">+0</span><span class="kpi-suffix">UNITS</span></div>
+                <div class="kpi-delta up">INBOUND · 累计入库流水</div>
             </div>
-            <div class="big-num warning reveal" data-label="低库存预警">
-                <div class="num-label">低库存预警</div>
-                <div class="num-value" id="lowStockCount">0</div>
-                <div class="num-suffix">ALERT</div>
+            <div class="kpi-card danger reveal">
+                <div class="kpi-label"><span class="pulse-dot red"></span>今日出库</div>
+                <div class="kpi-value" style="color:var(--danger)"><span id="todayOut">-0</span><span class="kpi-suffix">UNITS</span></div>
+                <div class="kpi-delta down">OUTBOUND · 累计出库流水</div>
             </div>
-            <div class="big-num reveal" data-label="元件分类数">
-                <div class="num-label">元件分类数</div>
-                <div class="num-value" id="categoryCount">0</div>
-                <div class="num-suffix">CATS</div>
+            <div class="kpi-card is-gradient warning reveal">
+                <div class="kpi-label"><span class="pulse-dot amber"></span>库存预警</div>
+                <div class="kpi-value" style="color:var(--warning)"><span id="lowStockCount">0</span><span class="kpi-suffix">ALERT</span></div>
+                <div class="kpi-delta" style="color:var(--warning)"><span id="categoryCount">0</span> 个分类 · ATTENTION</div>
             </div>
         </section>
 
-        <!-- ============ 图表区 ============ -->
+        <!-- ============ 数据可视化区 ============ -->
         <section class="charts-grid">
             <div class="chart-panel reveal">
                 <div class="chart-header">
-                    <h3 class="chart-title"><span class="bracket">[</span>元件分类占比<span class="bracket">]</span></h3>
+                    <h3 class="chart-title">元件分类占比</h3>
                     <span class="chart-meta">// DONUT</span>
                 </div>
                 <div class="chart-body">
@@ -84,8 +98,8 @@
 
             <div class="chart-panel reveal">
                 <div class="chart-header">
-                    <h3 class="chart-title"><span class="bracket">[</span>近7天出入库趋势<span class="bracket">]</span></h3>
-                    <span class="chart-meta">// LINE</span>
+                    <h3 class="chart-title">近7天出入库趋势</h3>
+                    <span class="chart-meta">// AREA LINE</span>
                 </div>
                 <div class="chart-body">
                     <div id="trendChart" style="width: 100%; height: 320px;"></div>
@@ -93,44 +107,38 @@
             </div>
         </section>
 
-        <!-- ============ 表格区 ============ -->
-        <section class="dash-tables">
-            <div class="panel reveal" id="lowStockPanel" style="display:none;">
-                <div class="panel-header">
-                    <h3>低库存预警</h3>
-                    <span class="panel-meta">// ATTENTION REQUIRED</span>
-                </div>
-                <table>
-                    <thead><tr><th>编号</th><th>名称</th><th>当前库存</th><th>预警值</th><th>状态</th></tr></thead>
-                    <tbody id="lowStockBody"></tbody>
-                </table>
+        <!-- ============ 中轴分流时间轴 ============ -->
+        <section class="panel reveal">
+            <div class="panel-header">
+                <h3>最近出入库动态</h3>
+                <span class="panel-meta">// DUAL-STREAM TIMELINE · LATEST 10</span>
             </div>
+            <div class="dual-stream" id="dualStream">
+                <div class="result-hint" style="text-align:center; padding:48px;">// 加载中...</div>
+            </div>
+        </section>
 
-            <div class="panel reveal">
-                <div class="panel-header">
-                    <h3>最近出入库记录</h3>
-                    <span class="panel-meta">// LATEST 10</span>
-                </div>
-                <table>
-                    <thead><tr><th>时间</th><th>编号</th><th>名称</th><th>类型</th><th>数量</th><th>操作人</th><th>备注</th></tr></thead>
-                    <tbody id="recentRecords"></tbody>
-                </table>
+        <!-- ============ 低库存预警表 ============ -->
+        <section class="panel reveal" id="lowStockPanel" style="display:none;">
+            <div class="panel-header">
+                <h3>低库存预警</h3>
+                <span class="panel-meta">// ATTENTION REQUIRED</span>
             </div>
+            <table>
+                <thead><tr><th>编号</th><th>名称</th><th>当前库存</th><th>预警值</th><th>状态</th></tr></thead>
+                <tbody id="lowStockBody"></tbody>
+            </table>
         </section>
 
     </div>
 
     <script src="js/jquery-3.7.0.min.js"></script>
     <script src="js/echarts.min.js"></script>
+    <script src="js/app.js"></script>
     <script>
-        // 当前用户
+        // 会话校验
         var userStr = sessionStorage.getItem('user');
-        if (!userStr) {
-            window.location.href = 'index.html';
-        } else {
-            var u = JSON.parse(userStr);
-            $('#currentUser').text(u.realName || u.username);
-        }
+        if (!userStr) { window.location.href = 'index.html'; }
 
         // 打字机效果
         var subtitleText = 'Aviation Electronic Components Inventory Management / 航空电子元件库存管理平台';
@@ -140,8 +148,6 @@
                 $('#typewriter').text(subtitleText.substring(0, twIdx + 1));
                 twIdx++;
                 setTimeout(typeWriter, 45);
-            } else {
-                // 完成后光标持续闪烁（CSS 已处理）
             }
         }
         setTimeout(typeWriter, 400);
@@ -156,27 +162,14 @@
         function animateNumber(selector, target) {
             var $el = $(selector);
             target = Number(target) || 0;
-            var current = Number($el.text()) || 0;
+            var current = Number($el.text().replace(/[^\d-]/g, '')) || 0;
             var distance = target - current;
-
-            if (numberTimers[selector]) {
-                clearInterval(numberTimers[selector]);
-            }
-            if (distance === 0) {
-                $el.text(target);
-                return;
-            }
-
-            var step = distance / 20;
-            var frame = 0;
+            if (numberTimers[selector]) { clearInterval(numberTimers[selector]); }
+            if (distance === 0) { $el.text(target); return; }
+            var step = distance / 20, frame = 0;
             numberTimers[selector] = setInterval(function() {
                 frame++;
-                if (frame >= 20) {
-                    $el.text(target);
-                    clearInterval(numberTimers[selector]);
-                    delete numberTimers[selector];
-                    return;
-                }
+                if (frame >= 20) { $el.text(target); clearInterval(numberTimers[selector]); delete numberTimers[selector]; return; }
                 $el.text(Math.round(current + step * frame));
             }, 30);
         }
@@ -190,32 +183,40 @@
             return $('<div>').text(value == null ? '' : String(value)).html();
         }
 
-        // 加载仪表盘数据。每次只保留最新请求，避免快速切换页面时旧响应覆盖新数据。
         function loadDashboardData() {
             var requestId = ++dashboardRequestId;
-            if (dashboardRequest) {
-                dashboardRequest.abort();
-            }
-
-            dashboardRequest = $.ajax({
-                url: 'dashboard',
-                method: 'GET',
-                dataType: 'json',
-                cache: false
-            }).done(function(res) {
-                if (requestId !== dashboardRequestId || res.code !== 200) { return; }
-                var d = res.data;
+            Aviation.showState('#dualStream', 'loading', { text: '正在接入态势数据...' });
+            Aviation.requestJSON('dashboard', { method: 'GET' }).then(function(r) {
+                if (requestId !== dashboardRequestId) return;
+                if (!r.ok) {
+                    Aviation.toast('态势数据加载失败：' + r.msg, 'error');
+                    Aviation.showState('#dualStream', 'error', {
+                        text: '数据加载失败，请检查服务或数据库连接',
+                        retry: loadDashboardData
+                    });
+                    $('#lowStockPanel').hide();
+                    return;
+                }
+                var d = r.data;
                 var stats = d.statistics;
 
-                // 大数字滚动
-                animateNumber('#totalCount', stats.totalCount || 0);
                 animateNumber('#totalStock', stats.totalStock || 0);
+                animateNumber('#totalCount', stats.totalCount || 0);
                 animateNumber('#lowStockCount', stats.lowStockCount || 0);
                 animateNumber('#categoryCount', stats.categoryCount || 0);
 
-                // 渲染环形图
-                renderCategoryChart(d.categoryStats || []);
-                // 渲染折线图
+                // 今日入库/出库：取趋势最后一天
+                var trend = d.trend7d || [];
+                var todayIn = 0, todayOut = 0;
+                if (trend.length) {
+                    var last = trend[trend.length - 1];
+                    todayIn = last.inTotal || 0;
+                    todayOut = last.outTotal || 0;
+                }
+                $('#todayIn').text('+' + todayIn);
+                $('#todayOut').text('-' + todayOut);
+
+                renderCategoryChart(d.categoryStats || [], stats.categoryCount || 0);
                 renderTrendChart(d.trend7d || []);
 
                 // 低库存预警
@@ -225,102 +226,99 @@
                     var c = lowStockList[i];
                     html += '<tr><td class="mono">' + escapeHtml(c.partNumber) + '</td><td>' + escapeHtml(c.name) + '</td>'
                         + '<td class="mono">' + escapeHtml(c.stockQuantity) + '</td><td class="mono">' + escapeHtml(c.minStock) + '</td>'
-                        + '<td><span class="tag tag-low">库存不足</span></td></tr>';
+                        + '<td><span class="badge badge-warning"><span class="pulse-dot amber"></span>库存不足</span></td></tr>';
                 }
                 $('#lowStockBody').html(html);
                 $('#lowStockPanel').toggle(lowStockList.length > 0);
 
-                // 最近记录
-                var records = d.recentRecords || [];
-                var rhtml = '';
-                var limit = Math.min(records.length, 10);
-                for (var j = 0; j < limit; j++) {
-                    var r = records[j];
-                    var tagClass = r.type === 'in' ? 'tag-in' : 'tag-out';
-                    var tagText = r.type === 'in' ? '入库' : '出库';
-                    rhtml += '<tr><td>' + escapeHtml(r.createTime) + '</td><td class="mono">' + escapeHtml(r.partNumber) + '</td>'
-                        + '<td>' + escapeHtml(r.componentName) + '</td>'
-                        + '<td><span class="tag ' + tagClass + '">' + tagText + '</span></td>'
-                        + '<td class="mono">' + escapeHtml(r.quantity) + '</td><td>' + escapeHtml(r.operator) + '</td>'
-                        + '<td>' + escapeHtml(r.remark) + '</td></tr>';
-                }
-                $('#recentRecords').html(rhtml);
-            }).always(function() {
-                if (requestId === dashboardRequestId) {
-                    dashboardRequest = null;
-                }
+                // 中轴分流时间轴
+                renderDualStream(d.recentRecords || []);
             });
+        }
+
+        // ---- 中轴分流时间轴渲染 ----
+        function renderDualStream(records) {
+            var list = records.slice(0, 10);
+            if (!list.length) {
+                $('#dualStream').html('<div class="result-hint" style="text-align:center;padding:48px;">// 暂无出入库动态</div>');
+                return;
+            }
+            var html = '';
+            for (var i = 0; i < list.length; i++) {
+                var r = list[i];
+                var isIn = r.type === 'in';
+                var qty = (isIn ? '+' : '-') + r.quantity;
+                var dot = '<span class="pulse-dot ' + (isIn ? 'green' : 'red') + '"></span>';
+                if (isIn) {
+                    html += '<div class="stream-row">'
+                        + '<div class="stream-card inbound"><span class="stream-node"></span>'
+                        + '<div class="stream-qty">' + escapeHtml(qty) + '</div>'
+                        + '<div class="stream-name">' + escapeHtml(r.componentName || '') + ' · <span style="color:var(--code);font-family:var(--font-mono);">' + escapeHtml(r.partNumber || '') + '</span></div>'
+                        + '<div class="stream-meta">入库 · ' + escapeHtml(r.operator || '-') + ' · ' + escapeHtml((r.createTime || '').slice(5)) + ' ' + dot + '</div>'
+                        + '</div><div></div></div>';
+                } else {
+                    html += '<div class="stream-row">'
+                        + '<div></div>'
+                        + '<div class="stream-card outbound"><span class="stream-node"></span>'
+                        + '<div class="stream-qty">' + escapeHtml(qty) + '</div>'
+                        + '<div class="stream-name"><span style="color:var(--code);font-family:var(--font-mono);">' + escapeHtml(r.partNumber || '') + '</span> · ' + escapeHtml(r.componentName || '') + '</div>'
+                        + '<div class="stream-meta">' + dot + ' 出库 · ' + escapeHtml(r.operator || '-') + ' · ' + escapeHtml((r.createTime || '').slice(5)) + '</div>'
+                        + '</div></div>';
+                }
+            }
+            $('#dualStream').html(html);
         }
 
         loadDashboardData();
 
-        // 浏览器后退/前进可能直接恢复旧页面；从其他标签切回来时也重新获取最新库存。
-        window.addEventListener('pageshow', function(event) {
-            if (event.persisted) {
-                loadDashboardData();
-            }
-        });
-        document.addEventListener('visibilitychange', function() {
-            if (!document.hidden) {
-                loadDashboardData();
-            }
-        });
+        window.addEventListener('pageshow', function(event) { if (event.persisted) { loadDashboardData(); } });
+        document.addEventListener('visibilitychange', function() { if (!document.hidden) { loadDashboardData(); } });
 
-        // 环形图: 元件分类占比
-        function renderCategoryChart(data) {
+        // ---- 环形图: 元件分类占比（中心显示总分类数）----
+        function renderCategoryChart(data, categoryCount) {
             var chartElement = document.getElementById('categoryChart');
             categoryChart = echarts.getInstanceByDom(chartElement) || echarts.init(chartElement);
             categoryChart.setOption({
                 backgroundColor: 'transparent',
+                title: {
+                    text: String(categoryCount),
+                    subtext: '分类',
+                    left: '38%', top: 'center',
+                    textAlign: 'center',
+                    textStyle: { color: '#F8FAFC', fontFamily: 'JetBrains Mono, monospace', fontSize: 32, fontWeight: 600 },
+                    subtextStyle: { color: '#64748B', fontFamily: 'JetBrains Mono, monospace', fontSize: 11, letterSpacing: 2 }
+                },
                 tooltip: {
                     trigger: 'item',
                     renderMode: 'richText',
-                    backgroundColor: 'rgba(13, 17, 23, 0.95)',
-                    borderColor: '#3b82f6',
+                    backgroundColor: 'rgba(11, 18, 32, 0.95)',
+                    borderColor: 'rgba(59, 130, 246, 0.5)',
                     borderWidth: 1,
-                    textStyle: { color: '#fafafa', fontFamily: 'JetBrains Mono, monospace', fontSize: 12 }
+                    textStyle: { color: '#F8FAFC', fontFamily: 'JetBrains Mono, monospace', fontSize: 12 }
                 },
                 legend: {
-                    type: 'scroll',
-                    orient: 'vertical',
-                    right: 10,
-                    top: 'center',
-                    textStyle: { color: '#94a3b8', fontFamily: 'JetBrains Mono, monospace', fontSize: 11 },
-                    pageTextStyle: { color: '#94a3b8' }
+                    type: 'scroll', orient: 'vertical',
+                    right: 10, top: 'center',
+                    textStyle: { color: '#94A3B8', fontFamily: 'JetBrains Mono, monospace', fontSize: 11 },
+                    pageTextStyle: { color: '#94A3B8' }
                 },
                 series: [{
-                    name: '元件分类',
-                    type: 'pie',
-                    radius: ['45%', '75%'],
-                    center: ['38%', '50%'],
+                    name: '元件分类', type: 'pie',
+                    radius: ['52%', '78%'], center: ['38%', '50%'],
                     avoidLabelOverlap: false,
-                    itemStyle: {
-                        borderColor: '#0d1117',
-                        borderWidth: 2
-                    },
-                    label: { show: false },
-                    labelLine: { show: false },
+                    itemStyle: { borderColor: '#151D2C', borderWidth: 3 },
+                    label: { show: false }, labelLine: { show: false },
                     emphasis: {
-                        label: {
-                            show: true,
-                            fontSize: 14,
-                            fontWeight: 600,
-                            color: '#fafafa',
-                            fontFamily: 'Space Grotesk, sans-serif',
-                            formatter: '{b}\n{c} 件'
-                        },
-                        itemStyle: {
-                            shadowBlur: 20,
-                            shadowColor: 'rgba(59, 130, 246, 0.5)'
-                        }
+                        label: { show: true, fontSize: 13, fontWeight: 600, color: '#F8FAFC', fontFamily: 'Inter, sans-serif', formatter: '{b}\n{c} 件' },
+                        itemStyle: { shadowBlur: 24, shadowColor: 'rgba(59, 130, 246, 0.5)' }
                     },
                     data: data,
-                    color: ['#3b82f6', '#60a5fa', '#f59e0b', '#10b981', '#ef4444', '#a78bfa', '#06b6d4', '#ec4899']
+                    color: ['#3B82F6', '#38BDF8', '#22C55E', '#F59E0B', '#EF4444', '#a78bfa', '#06b6d4', '#ec4899']
                 }]
             }, true);
         }
 
-        // 折线图: 近7天出入库趋势
+        // ---- 折线图: 近7天出入库趋势（渐变面积）----
         function renderTrendChart(data) {
             var chartElement = document.getElementById('trendChart');
             trendChart = echarts.getInstanceByDom(chartElement) || echarts.init(chartElement);
@@ -330,71 +328,45 @@
             trendChart.setOption({
                 backgroundColor: 'transparent',
                 tooltip: {
-                    trigger: 'axis',
-                    renderMode: 'richText',
-                    backgroundColor: 'rgba(13, 17, 23, 0.95)',
-                    borderColor: '#3b82f6',
-                    borderWidth: 1,
-                    textStyle: { color: '#fafafa', fontFamily: 'JetBrains Mono, monospace', fontSize: 12 }
+                    trigger: 'axis', renderMode: 'richText',
+                    backgroundColor: 'rgba(11, 18, 32, 0.95)',
+                    borderColor: 'rgba(59, 130, 246, 0.5)', borderWidth: 1,
+                    textStyle: { color: '#F8FAFC', fontFamily: 'JetBrains Mono, monospace', fontSize: 12 }
                 },
                 legend: {
                     data: ['入库', '出库'],
-                    textStyle: { color: '#94a3b8', fontFamily: 'JetBrains Mono, monospace', fontSize: 11 },
-                    top: 0,
-                    right: 10
+                    textStyle: { color: '#94A3B8', fontFamily: 'JetBrains Mono, monospace', fontSize: 11 },
+                    top: 0, right: 10
                 },
-                grid: { left: 50, right: 20, top: 40, bottom: 40 },
+                grid: { left: 50, right: 24, top: 40, bottom: 40 },
                 xAxis: {
-                    type: 'category',
-                    data: dates,
-                    axisLine: { lineStyle: { color: '#30363d' } },
-                    axisLabel: { color: '#64748b', fontFamily: 'JetBrains Mono, monospace', fontSize: 11 },
+                    type: 'category', data: dates,
+                    axisLine: { lineStyle: { color: 'rgba(255,255,255,0.1)' } },
+                    axisLabel: { color: '#64748B', fontFamily: 'JetBrains Mono, monospace', fontSize: 11 },
                     axisTick: { show: false }
                 },
                 yAxis: {
                     type: 'value',
                     axisLine: { show: false },
-                    axisLabel: { color: '#64748b', fontFamily: 'JetBrains Mono, monospace', fontSize: 11 },
-                    splitLine: { lineStyle: { color: 'rgba(48, 54, 61, 0.5)', type: 'dashed' } }
+                    axisLabel: { color: '#64748B', fontFamily: 'JetBrains Mono, monospace', fontSize: 11 },
+                    splitLine: { lineStyle: { color: 'rgba(255,255,255,0.05)', type: 'dashed' } }
                 },
                 series: [
                     {
-                        name: '入库',
-                        type: 'line',
-                        data: inData,
-                        smooth: true,
-                        symbol: 'circle',
-                        symbolSize: 6,
-                        lineStyle: { color: '#10b981', width: 2 },
-                        itemStyle: { color: '#10b981', borderColor: '#0d1117', borderWidth: 2 },
-                        areaStyle: {
-                            color: {
-                                type: 'linear', x: 0, y: 0, x2: 0, y2: 1,
-                                colorStops: [
-                                    { offset: 0, color: 'rgba(16, 185, 129, 0.3)' },
-                                    { offset: 1, color: 'rgba(16, 185, 129, 0)' }
-                                ]
-                            }
-                        }
+                        name: '入库', type: 'line', data: inData, smooth: true,
+                        symbol: 'circle', symbolSize: 7,
+                        lineStyle: { color: '#22C55E', width: 2.5, shadowColor: 'rgba(34,197,94,0.4)', shadowBlur: 8 },
+                        itemStyle: { color: '#22C55E', borderColor: '#151D2C', borderWidth: 2 },
+                        areaStyle: { color: { type: 'linear', x: 0, y: 0, x2: 0, y2: 1, colorStops: [
+                            { offset: 0, color: 'rgba(34, 197, 94, 0.35)' }, { offset: 1, color: 'rgba(34, 197, 94, 0)' }] } }
                     },
                     {
-                        name: '出库',
-                        type: 'line',
-                        data: outData,
-                        smooth: true,
-                        symbol: 'circle',
-                        symbolSize: 6,
-                        lineStyle: { color: '#ef4444', width: 2 },
-                        itemStyle: { color: '#ef4444', borderColor: '#0d1117', borderWidth: 2 },
-                        areaStyle: {
-                            color: {
-                                type: 'linear', x: 0, y: 0, x2: 0, y2: 1,
-                                colorStops: [
-                                    { offset: 0, color: 'rgba(239, 68, 68, 0.3)' },
-                                    { offset: 1, color: 'rgba(239, 68, 68, 0)' }
-                                ]
-                            }
-                        }
+                        name: '出库', type: 'line', data: outData, smooth: true,
+                        symbol: 'circle', symbolSize: 7,
+                        lineStyle: { color: '#EF4444', width: 2.5, shadowColor: 'rgba(239,68,68,0.4)', shadowBlur: 8 },
+                        itemStyle: { color: '#EF4444', borderColor: '#151D2C', borderWidth: 2 },
+                        areaStyle: { color: { type: 'linear', x: 0, y: 0, x2: 0, y2: 1, colorStops: [
+                            { offset: 0, color: 'rgba(239, 68, 68, 0.35)' }, { offset: 1, color: 'rgba(239, 68, 68, 0)' }] } }
                     }
                 ]
             }, true);

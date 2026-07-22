@@ -3,10 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>航空电子元件库存管理系统 - 注册</title>
+    <title>Aviation Inventory · 用户注册</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body class="login-body">
@@ -20,7 +20,7 @@
             PASSWORD POLICY: NONE
         </div>
 
-        <span class="hero-tag">AVIATION // REGISTER // v1.0</span>
+        <span class="hero-tag"><span class="pulse-dot green"></span>AVIATION // REGISTER // v1.0</span>
 
         <h1 class="hero-title">
             Create
@@ -47,7 +47,7 @@
 
     <!-- 右侧注册卡 -->
     <div class="login-form-side">
-        <div class="login-container with-corners">
+        <div class="login-container">
             <div class="login-header">
                 <span class="label">// NEW ACCOUNT</span>
                 <h1>用户注册</h1>
@@ -71,13 +71,14 @@
                     <label for="realName">真实姓名 / Real Name</label>
                     <input type="text" id="realName" placeholder="enter real name" autocomplete="off">
                 </div>
-                <button type="submit" class="btn btn-primary btn-block">创 建 账 号</button>
-                <p class="login-hint">已有账号？<a href="index.html" style="color: var(--accent-cobalt-bright); text-decoration: none;">返回登录</a></p>
+                <button type="submit" class="btn btn-primary btn-block">创建账号</button>
+                <p class="login-hint">已有账号？<a href="index.html" style="color: var(--primary-bright); text-decoration: none;">返回登录</a></p>
             </form>
         </div>
     </div>
 
     <script src="js/jquery-3.7.0.min.js"></script>
+    <script src="js/app.js"></script>
     <script>
         $(function() {
             $('#registerForm').on('submit', function(e) {
@@ -88,33 +89,23 @@
                 var realName = $('#realName').val().trim();
 
                 if (!username || !password) {
-                    alert('用户名和密码不能为空');
+                    Aviation.toast('用户名和密码不能为空', 'warning');
                     return;
                 }
                 if (password !== confirmPassword) {
-                    alert('两次输入的密码不一致');
+                    Aviation.toast('两次输入的密码不一致', 'warning');
                     return;
                 }
 
-                $.ajax({
-                    url: 'user?action=register',
-                    type: 'POST',
-                    contentType: 'application/json',
-                    data: JSON.stringify({
-                        username: username,
-                        password: password,
-                        realName: realName
-                    }),
-                    success: function(res) {
-                        if (res.code === 200) {
-                            alert('注册成功，请登录');
-                            window.location.href = 'index.html';
-                        } else {
-                            alert(res.msg || '注册失败');
-                        }
-                    },
-                    error: function() {
-                        alert('服务器连接失败');
+                Aviation.requestJSON('user?action=register', {
+                    method: 'POST',
+                    data: { username: username, password: password, realName: realName }
+                }).then(function(r) {
+                    if (r.ok) {
+                        Aviation.toast('注册成功，请登录', 'success');
+                        setTimeout(function() { window.location.href = 'index.html'; }, 800);
+                    } else {
+                        Aviation.toast(r.msg || '注册失败', 'error');
                     }
                 });
             });

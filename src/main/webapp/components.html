@@ -2,50 +2,72 @@
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>航空电子元件库存管理系统 - 元件管理</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
     <nav class="navbar">
-        <h2>航材库存管理</h2>
-        <a href="dashboard.html">首页</a>
-        <a href="components.html" class="active">元件管理</a>
-        <a href="inventory.html">出入库管理</a>
-        <a href="categories.html?v=20260716-2">分类管理</a>
-        <a href="suppliers.html">供应商管理</a>
-        <a href="prediction.html">智能分析</a>
-        <a href="profile.html">个人中心</a>
-        <span class="user-info">欢迎, <span id="currentUser">管理员</span> | <a href="logout">退出</a></span>
+        <div class="nav-brand">
+            <span class="nav-logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg></span>
+            <span class="nav-title">Aviation Inventory<small>航材库存管理系统</small></span>
+        </div>
+        <div class="nav-menu">
+            <a href="dashboard.html">首页</a>
+            <a href="components.html" class="active">元件管理</a>
+            <a href="inventory.html">出入库管理</a>
+            <a href="categories.html">分类管理</a>
+            <a href="suppliers.html">供应商管理</a>
+            <a href="prediction.html">智能分析</a>
+            <a href="profile.html">个人中心</a>
+        </div>
+        <div class="nav-actions">
+            <span class="nav-clock" id="navClock">--:--:--</span>
+            <span class="nav-bell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span class="bell-dot"></span></span>
+            <div class="nav-user">
+                <span class="nav-avatar" id="navAvatar">A</span>
+                <span class="nav-username" id="navUsername">欢迎, <b>管理员</b></span>
+            </div>
+            <a href="logout" class="nav-logout">退出</a>
+        </div>
     </nav>
 
     <div class="main-content">
-        <div class="panel">
+        <div class="page-head reveal">
+            <div class="page-kicker">// COMPONENT INVENTORY</div>
+            <h1>航空电子元件管理</h1>
+            <p>物理规格与可视化库存 · 按分类切片浏览元件状态</p>
+        </div>
+
+        <!-- 分类切片 -->
+        <div class="pill-tabs reveal" id="categoryPills">
+            <button class="pill-tab active" data-cid="">全部元件 <span class="count" id="pillAll">0</span></button>
+        </div>
+
+        <div class="panel reveal">
             <div class="panel-header">
-                <h3>航空电子元件列表</h3>
+                <h3>元件列表</h3>
                 <div class="panel-toolbar">
-                    <input type="text" id="searchInput" placeholder="搜索编号或名称..." style="min-width: 160px;">
-                    <select id="filterCategory" style="min-width: 130px;">
-                        <option value="">全部分类</option>
-                    </select>
-                    <select id="filterSupplier" style="min-width: 130px;">
+                    <input type="text" id="searchInput" placeholder="搜索编号或名称..." style="min-width: 180px;">
+                    <select id="filterSupplier" style="min-width: 140px;">
                         <option value="">全部供应商</option>
                     </select>
-                    <select id="filterStock" style="min-width: 110px;">
+                    <select id="filterStock" style="min-width: 120px;">
                         <option value="">全部状态</option>
                         <option value="normal">正常</option>
                         <option value="low">低库存</option>
                     </select>
                     <button class="btn btn-primary btn-sm" onclick="searchComponents()">查询</button>
-                    <button class="btn btn-cancel btn-sm" onclick="resetFilter()">重置</button>
+                    <button class="btn btn-ghost btn-sm" onclick="resetFilter()">重置</button>
                     <button class="btn btn-success btn-sm" onclick="showAddModal()">+ 新增元件</button>
                 </div>
             </div>
             <table>
                 <thead>
-                    <tr><th>编号</th><th>名称</th><th>分类</th><th>供应商</th><th>厂家</th><th>规格</th><th>库存</th><th>预警值</th><th>位置</th><th>状态</th><th>操作</th></tr>
+                    <tr><th>元件编号</th><th>名称 / 分类</th><th>供应商 / 厂家</th><th>规格</th><th>库存量</th><th>存放位置</th><th>状态</th><th>操作</th></tr>
                 </thead>
                 <tbody id="componentBody"></tbody>
             </table>
@@ -57,116 +79,176 @@
         <div class="modal">
             <h3 id="modalTitle">新增元件</h3>
             <input type="hidden" id="editId">
-            <div class="form-group"><label>元件编号 *</label><input type="text" id="partNumber" placeholder="如: AVS-004"></div>
-            <div class="form-group"><label>元件名称 *</label><input type="text" id="name" placeholder="如: 红外温度传感器"></div>
-            <div class="form-group"><label>分类</label><div style="display:flex;gap:8px;"><select id="categoryId" style="flex:1;"></select><button type="button" class="btn btn-primary btn-sm" onclick="smartClassify()">智能识别</button></div></div>
-            <div class="form-group"><label>供应商</label><select id="supplierId"><option value="">-- 请选择 --</option></select></div>
-            <div class="form-group"><label>生产厂家</label><input type="text" id="manufacturer"></div>
-            <div class="form-group"><label>规格型号</label><input type="text" id="spec"></div>
-            <div class="form-group"><label>计量单位</label><input type="text" id="unit" value="个"></div>
-            <div class="form-group"><label>库存数量（请通过出入库管理）</label><input type="number" id="stockQuantity" min="0" value="0" disabled title="库存变更会生成流水，请使用出入库管理"></div>
-            <div class="form-group"><label>最低预警值</label><input type="number" id="minStock" value="10"></div>
-            <div class="form-group"><label>存放位置</label><input type="text" id="location" placeholder="如: A区-1排-3架"></div>
-            <div class="form-group"><label>备注</label><textarea id="description"></textarea></div>
+            <div class="form-group"><label class="field-label field-required">元件编号</label><input type="text" id="partNumber" placeholder="如: AVS-004"></div>
+            <div class="form-group"><label class="field-label field-required">元件名称</label><input type="text" id="name" placeholder="如: 红外温度传感器"></div>
+            <div class="form-group"><label class="field-label">分类</label><div style="display:flex;gap:8px;"><select id="categoryId" style="flex:1;"></select><button type="button" class="btn btn-primary btn-sm" onclick="smartClassify()">智能识别</button></div></div>
+            <div class="form-group"><label class="field-label">供应商</label><select id="supplierId"><option value="">-- 请选择 --</option></select></div>
+            <div class="form-group"><label class="field-label">生产厂家</label><input type="text" id="manufacturer"></div>
+            <div class="form-group"><label class="field-label">规格型号</label><input type="text" id="spec"></div>
+            <div class="form-group"><label class="field-label">计量单位</label><input type="text" id="unit" value="个"></div>
+            <div class="form-group"><label class="field-label">库存数量（请通过出入库管理）</label><input type="number" id="stockQuantity" min="0" value="0" disabled title="库存变更会生成流水，请使用出入库管理"></div>
+            <div class="form-group"><label class="field-label">最低预警值</label><input type="number" id="minStock" value="10"></div>
+            <div class="form-group"><label class="field-label">存放位置</label><input type="text" id="location" placeholder="如: A区-1排-3架"></div>
+            <div class="form-group"><label class="field-label">备注</label><textarea id="description"></textarea></div>
             <div class="modal-actions">
-                <button class="btn btn-cancel" onclick="closeModal()">取消</button>
+                <button class="btn btn-ghost" onclick="closeModal()">取消</button>
                 <button class="btn btn-primary" id="componentSubmitBtn" onclick="saveComponent()">保存</button>
             </div>
         </div>
     </div>
 
     <script src="js/jquery-3.7.0.min.js"></script>
+    <script src="js/app.js"></script>
     <script>
         var user = sessionStorage.getItem('user');
         if (!user) { location.href = 'index.html'; }
-        if (user) { $('#currentUser').text(JSON.parse(user).realName || JSON.parse(user).username); }
 
-        function escapeHtml(value) {
-            return $('<div>').text(value == null ? '' : String(value)).html();
+        var escapeHtml = Aviation.escapeHtml;
+
+        // 表格体三态（tr>td>state-box，结构合法）
+        function bodyLoading(text) {
+            $('#componentBody').html('<tr><td colspan="8"><div class="state-box state-loading"><span class="state-spinner"></span><span class="state-text">' + escapeHtml(text || '正在接入元件数据...') + '</span></div></td></tr>');
+        }
+        function bodyError(text, retry) {
+            $('#componentBody').html('<tr><td colspan="8"><div class="state-box state-error"><span class="state-icon">!</span><span class="state-text">' + escapeHtml(text || '数据加载失败') + '</span>' + (retry ? '<button class="state-retry btn btn-sm btn-ghost">重试</button>' : '') + '</div></td></tr>');
+            if (retry) $('#componentBody .state-retry').on('click', retry);
         }
 
-        // 加载分类下拉（用于新增元件表单和筛选表单）
+        var allComponents = [];
+        var categoryMap = {};
+
+        // 加载分类下拉 + 切片
         function loadCategories() {
-            $.get('category?action=list', function(res) {
-                if (res.code === 200) {
-                    var html = '<option value="">-- 请选择 --</option>';
-                    var filterHtml = '<option value="">全部分类</option>';
-                    for (var i = 0; i < res.data.length; i++) {
-                        html += '<option value="' + escapeHtml(res.data[i].id) + '">' + escapeHtml(res.data[i].name) + '</option>';
-                        filterHtml += '<option value="' + escapeHtml(res.data[i].id) + '">' + escapeHtml(res.data[i].name) + '</option>';
-                    }
-                    $('#categoryId').html(html);
-                    $('#filterCategory').html(filterHtml);
+            Aviation.requestJSON('category?action=list').then(function(r) {
+                if (!r.ok) { Aviation.toast('分类加载失败：' + r.msg, 'error'); return; }
+                var html = '<option value="">-- 请选择 --</option>';
+                for (var i = 0; i < r.data.length; i++) {
+                    html += '<option value="' + escapeHtml(r.data[i].id) + '">' + escapeHtml(r.data[i].name) + '</option>';
+                    categoryMap[r.data[i].id] = r.data[i].name;
                 }
+                $('#categoryId').html(html);
+                renderPills();
             });
         }
 
-        // 加载供应商下拉（用于新增元件表单和筛选表单）
+        // 渲染分类切片（含计数）
+        function renderPills() {
+            var counts = {};
+            for (var i = 0; i < allComponents.length; i++) {
+                var cid = allComponents[i].categoryId;
+                counts[cid] = (counts[cid] || 0) + 1;
+            }
+            var html = '<button class="pill-tab active" data-cid="" onclick="selectPill(this,\'\')">全部元件 <span class="count">' + allComponents.length + '</span></button>';
+            for (var id in categoryMap) {
+                html += '<button class="pill-tab" data-cid="' + escapeHtml(id) + '" onclick="selectPill(this,' + id + ')">'
+                    + escapeHtml(categoryMap[id]) + ' <span class="count">' + (counts[id] || 0) + '</span></button>';
+            }
+            $('#categoryPills').html(html);
+        }
+
+        function selectPill(btn, cid) {
+            $('.pill-tab').removeClass('active');
+            $(btn).addClass('active');
+            if (cid) {
+                bodyLoading('按分类筛选中...');
+                Aviation.requestJSON('component?action=search&categoryId=' + cid).then(function(r) {
+                    if (!r.ok) { bodyError('筛选失败：' + r.msg, function(){ selectPill(btn, cid); }); return; }
+                    renderTable(r.data);
+                });
+            } else {
+                renderTable(allComponents);
+            }
+        }
+
+        // 加载供应商下拉
         function loadSuppliers() {
-            $.get('supplier?action=list', function(res) {
-                if (res.code === 200) {
-                    var html = '<option value="">-- 请选择 --</option>';
-                    var filterHtml = '<option value="">全部供应商</option>';
-                    for (var i = 0; i < res.data.length; i++) {
-                        html += '<option value="' + escapeHtml(res.data[i].id) + '">' + escapeHtml(res.data[i].supplierCode)
-                            + ' - ' + escapeHtml(res.data[i].name) + '</option>';
-                        filterHtml += '<option value="' + escapeHtml(res.data[i].id) + '">' + escapeHtml(res.data[i].name) + '</option>';
-                    }
-                    $('#supplierId').html(html);
-                    $('#filterSupplier').html(filterHtml);
+            Aviation.requestJSON('supplier?action=list').then(function(r) {
+                if (!r.ok) { Aviation.toast('供应商加载失败：' + r.msg, 'error'); return; }
+                var html = '<option value="">-- 请选择 --</option>';
+                var filterHtml = '<option value="">全部供应商</option>';
+                for (var i = 0; i < r.data.length; i++) {
+                    html += '<option value="' + escapeHtml(r.data[i].id) + '">' + escapeHtml(r.data[i].supplierCode)
+                        + ' - ' + escapeHtml(r.data[i].name) + '</option>';
+                    filterHtml += '<option value="' + escapeHtml(r.data[i].id) + '">' + escapeHtml(r.data[i].name) + '</option>';
                 }
+                $('#supplierId').html(html);
+                $('#filterSupplier').html(filterHtml);
             });
         }
 
-        // 加载元件列表
         function loadComponents() {
-            $.get('component?action=list', function(res) {
-                if (res.code === 200) { renderTable(res.data); }
+            bodyLoading();
+            Aviation.requestJSON('component?action=list').then(function(r) {
+                if (!r.ok) { bodyError('元件加载失败：' + r.msg, loadComponents); return; }
+                allComponents = r.data;
+                renderTable(r.data);
+                renderPills();
+                applyStoredFilter();
             });
+        }
+
+        // 从分类页跳转过来时，自动选中对应分类切片
+        function applyStoredFilter() {
+            var storedCid = sessionStorage.getItem('filterCategoryId');
+            if (!storedCid) return;
+            sessionStorage.removeItem('filterCategoryId');
+            var $pill = $('.pill-tab[data-cid="' + storedCid + '"]');
+            if ($pill.length) { selectPill($pill[0], storedCid); }
         }
 
         function renderTable(list) {
             var html = '';
             for (var i = 0; i < list.length; i++) {
                 var c = list[i];
-                var status = c.stockQuantity < c.minStock
-                    ? '<span class="tag tag-low">库存不足</span>'
-                    : '<span class="tag tag-ok">正常</span>';
-                html += '<tr><td>' + escapeHtml(c.partNumber) + '</td><td>' + escapeHtml(c.name) + '</td>'
-                    + '<td>' + escapeHtml(c.categoryName || '-') + '</td><td>' + escapeHtml(c.supplierName || '-') + '</td>'
-                    + '<td>' + escapeHtml(c.manufacturer || '-') + '</td>'
-                    + '<td>' + escapeHtml(c.spec || '-') + '</td><td>' + escapeHtml(c.stockQuantity) + ' '
-                    + escapeHtml(c.unit || '个') + '</td>'
-                    + '<td>' + escapeHtml(c.minStock) + '</td><td>' + escapeHtml(c.location || '-') + '</td><td>' + status + '</td>'
-                    + '<td><button class="btn btn-primary btn-sm js-edit-component" data-id="' + escapeHtml(c.id) + '">编辑</button> '
-                    + '<button class="btn btn-danger btn-sm js-delete-component" data-id="' + escapeHtml(c.id)
-                    + '">删除</button></td></tr>';
+                var isLow = c.stockQuantity < c.minStock;
+                var ratio = c.minStock > 0 ? (c.stockQuantity / (c.minStock * 2)) : 1;
+                ratio = Math.min(Math.max(ratio, 0.04), 1);
+                var fillCls = isLow ? (c.stockQuantity < c.minStock * 0.5 ? 'critical' : 'low') : '';
+                var status = isLow
+                    ? '<span class="badge badge-warning"><span class="pulse-dot amber"></span>库存告急</span>'
+                    : '<span class="badge badge-success"><span class="pulse-dot green"></span>正常</span>';
+                html += '<tr>'
+                    + '<td class="mono">' + escapeHtml(c.partNumber) + '</td>'
+                    + '<td><div style="font-weight:600;">' + escapeHtml(c.name) + '</div>'
+                        + '<div style="color:var(--text-tertiary);font-size:12px;font-family:var(--font-mono);">' + escapeHtml(c.categoryName || '-') + '</div></td>'
+                    + '<td><div>' + escapeHtml(c.supplierName || '-') + '</div>'
+                        + '<div style="color:var(--text-tertiary);font-size:12px;">' + escapeHtml(c.manufacturer || '-') + '</div></td>'
+                    + '<td style="color:var(--text-secondary);">' + escapeHtml(c.spec || '-') + '</td>'
+                    + '<td><div class="stock-cell"><div class="stock-num">' + escapeHtml(c.stockQuantity) + '<span class="unit">' + escapeHtml(c.unit || '个') + '</span></div>'
+                        + '<div class="mini-bar"><div class="mini-fill ' + fillCls + '" style="width:' + (ratio*100) + '%"></div></div>'
+                        + '<div style="font-size:11px;color:var(--text-tertiary);font-family:var(--font-mono);">预警 ' + escapeHtml(c.minStock) + '</div></div></td>'
+                    + '<td><span class="loc-badge">' + escapeHtml(c.location || '-') + '</span></td>'
+                    + '<td>' + status + '</td>'
+                    + '<td><button class="btn-link edit js-edit-component" data-id="' + escapeHtml(c.id) + '">编辑</button> '
+                        + '<button class="btn-link danger js-delete-component" data-id="' + escapeHtml(c.id) + '">删除</button></td>'
+                    + '</tr>';
             }
-            $('#componentBody').html(html);
+            $('#componentBody').html(html || '<tr><td colspan="8"><div class="state-box state-empty"><span class="state-icon">∅</span><span class="state-text">暂无元件数据</span></div></td></tr>');
         }
 
         function searchComponents() {
             var keyword = $('#searchInput').val().trim();
-            var categoryId = $('#filterCategory').val();
             var supplierId = $('#filterSupplier').val();
             var stockStatus = $('#filterStock').val();
             var params = [];
             if (keyword) params.push('keyword=' + encodeURIComponent(keyword));
-            if (categoryId) params.push('categoryId=' + categoryId);
             if (supplierId) params.push('supplierId=' + supplierId);
             if (stockStatus) params.push('stockStatus=' + stockStatus);
             var query = params.length ? '&' + params.join('&') : '';
-            $.get('component?action=search' + query, function(res) {
-                if (res.code === 200) { renderTable(res.data); }
+            bodyLoading('搜索中...');
+            Aviation.requestJSON('component?action=search' + query).then(function(r) {
+                if (!r.ok) { bodyError('搜索失败：' + r.msg, searchComponents); return; }
+                renderTable(r.data);
             });
         }
 
         function resetFilter() {
             $('#searchInput').val('');
-            $('#filterCategory').val('');
             $('#filterSupplier').val('');
             $('#filterStock').val('');
-            loadComponents();
+            $('.pill-tab').removeClass('active');
+            $('.pill-tab[data-cid=""]').addClass('active');
+            renderTable(allComponents);
         }
 
         function showAddModal() {
@@ -176,61 +258,49 @@
             $('#categoryId').val('');
             $('#supplierId').val('');
             $('#unit').val('个');
-            $('#stockQuantity').val(0).prop('disabled', true)
-                .attr('title', '库存变更会生成流水，请使用出入库管理');
+            $('#stockQuantity').val(0).prop('disabled', true).attr('title', '库存变更会生成流水，请使用出入库管理');
             $('#minStock').val(10);
-            $('#componentModal').addClass('show');
+            Aviation.showModal('#componentModal');
         }
 
         function editComponent(id) {
-            $.get('component?action=detail&id=' + id, function(res) {
-                if (res.code === 200) {
-                    var c = res.data;
-                    $('#modalTitle').text('编辑元件');
-                    $('#editId').val(c.id);
-                    $('#partNumber').val(c.partNumber);
-                    $('#name').val(c.name);
-                    $('#categoryId').val(c.categoryId);
-                    $('#supplierId').val(c.supplierId || '');
-                    $('#manufacturer').val(c.manufacturer);
-                    $('#spec').val(c.spec);
-                    $('#unit').val(c.unit);
-                    $('#stockQuantity').val(c.stockQuantity).prop('disabled', true)
-                        .attr('title', '库存变更请使用出入库管理，确保同步生成流水记录');
-                    $('#minStock').val(c.minStock);
-                    $('#location').val(c.location);
-                    $('#description').val(c.description);
-                    $('#componentModal').addClass('show');
-                }
+            Aviation.requestJSON('component?action=detail&id=' + id).then(function(r) {
+                if (!r.ok) { Aviation.toast('元件详情加载失败：' + r.msg, 'error'); return; }
+                var c = r.data;
+                $('#modalTitle').text('编辑元件');
+                $('#editId').val(c.id);
+                $('#partNumber').val(c.partNumber);
+                $('#name').val(c.name);
+                $('#categoryId').val(c.categoryId);
+                $('#supplierId').val(c.supplierId || '');
+                $('#manufacturer').val(c.manufacturer);
+                $('#spec').val(c.spec);
+                $('#unit').val(c.unit);
+                $('#stockQuantity').val(c.stockQuantity).prop('disabled', true).attr('title', '库存变更请使用出入库管理，确保同步生成流水记录');
+                $('#minStock').val(c.minStock);
+                $('#location').val(c.location);
+                $('#description').val(c.description);
+                Aviation.showModal('#componentModal');
             });
         }
 
-        function closeModal() { $('#componentModal').removeClass('show'); }
+        function closeModal() { Aviation.hideModal('#componentModal'); }
 
         function smartClassify() {
             var text = ($('#name').val() || '') + ' ' + ($('#spec').val() || '') + ' ' + ($('#description').val() || '');
             text = text.trim();
-            if (!text) { alert('请先填写元件名称/规格/描述'); return; }
-            $.ajax({
-                url: 'prediction?action=classify',
-                type: 'POST',
-                contentType: 'application/json',
-                data: JSON.stringify({ text: text }),
-                processData: false,
-                success: function(res) {
-                    if (res.code !== 200) { alert(res.msg || '识别失败'); return; }
-                    var results = res.data.results || [];
-                    if (!results.length) { alert('未识别到分类'); return; }
-                    var top = results[0];
-                    $('#categoryId').val(top.category_id);
-                    alert('智能识别推荐分类：' + top.category_name + '（置信度 ' + (top.confidence*100).toFixed(1) + '%），可在下拉框手动修改');
-                },
-                error: function() { alert('AI 服务连接失败，请确认 Flask 服务(端口5000)已启动'); }
+            if (!text) { Aviation.toast('请先填写元件名称/规格/描述', 'warning'); return; }
+            Aviation.requestJSON('prediction?action=classify', { method: 'POST', data: { text: text } }).then(function(r) {
+                if (!r.ok) { Aviation.toast('智能识别失败：' + r.msg + '（请确认 Flask 服务 5000 端口已启动）', 'error'); return; }
+                var results = (r.data && r.data.results) || [];
+                if (!results.length) { Aviation.toast('未识别到分类', 'warning'); return; }
+                var top = results[0];
+                $('#categoryId').val(top.category_id);
+                Aviation.toast('推荐分类：' + top.category_name + '（置信度 ' + (top.confidence*100).toFixed(1) + '%），可在下拉框修改', 'success');
             });
         }
 
         var componentSaving = false;
-
         function saveComponent() {
             if (componentSaving) { return; }
             var data = {
@@ -246,47 +316,40 @@
                 location: $('#location').val().trim(),
                 description: $('#description').val().trim()
             };
-            if (!data.partNumber || !data.name) { alert('编号和名称为必填项'); return; }
-
+            if (!data.partNumber || !data.name) { Aviation.toast('编号和名称为必填项', 'warning'); return; }
             var editId = $('#editId').val();
             if (editId) { data.id = parseInt(editId); }
             var action = editId ? 'update' : 'add';
             componentSaving = true;
             $('#componentSubmitBtn').prop('disabled', true).text('保存中...');
-
-            $.ajax({
-                url: 'component?action=' + action,
-                type: 'POST',
-                contentType: 'application/json',
-                data: JSON.stringify(data),
-                processData: false,
-                success: function(res) {
-                    if (res.code === 200) { closeModal(); loadComponents(); alert('保存成功'); }
-                    else { alert(res.msg || '保存失败'); }
-                },
-                complete: function() {
-                    componentSaving = false;
-                    $('#componentSubmitBtn').prop('disabled', false).text('保存');
-                }
+            Aviation.requestJSON('component?action=' + action, { method: 'POST', data: data }).then(function(r) {
+                if (r.ok) { closeModal(); loadComponents(); Aviation.toast('保存成功', 'success'); }
+                else { Aviation.toast('保存失败：' + r.msg, 'error'); }
+            }).finally(function() {
+                componentSaving = false;
+                $('#componentSubmitBtn').prop('disabled', false).text('保存');
             });
         }
 
         function deleteComponent(id, name) {
-            if (!confirm('确定删除元件【' + name + '】吗？')) return;
-            $.get('component?action=delete&id=' + id, function(res) {
-                if (res.code === 200) { loadComponents(); alert('删除成功'); }
-                else { alert(res.msg || '删除失败'); }
+            Aviation.confirmDelete({
+                text: '确定删除元件【' + name + '】吗？此操作不可恢复。',
+                onConfirm: function() {
+                    Aviation.requestJSON('component?action=delete&id=' + id).then(function(r) {
+                        if (r.ok) { loadComponents(); Aviation.toast('删除成功', 'success'); }
+                        else { Aviation.toast('删除失败：' + r.msg, 'error'); }
+                    });
+                }
             });
         }
 
-        $('#componentBody').on('click', '.js-edit-component', function() {
-            editComponent($(this).attr('data-id'));
-        });
+        $('#componentBody').on('click', '.js-edit-component', function() { editComponent($(this).attr('data-id')); });
         $('#componentBody').on('click', '.js-delete-component', function() {
-            var name = $(this).closest('tr').children('td').eq(1).text();
+            var name = $(this).closest('tr').children('td').eq(1).find('div').first().text();
             deleteComponent($(this).attr('data-id'), name);
         });
-        $('#searchInput').on('keyup', function(e) { if (e.keyCode === 13) searchComponents(); });
+        Aviation.bindEnterSearch('#searchInput', searchComponents);
+        Aviation.bindModal('#componentModal');
         loadCategories();
         loadSuppliers();
         loadComponents();

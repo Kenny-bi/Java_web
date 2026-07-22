@@ -2,33 +2,81 @@
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>航空电子元件库存管理系统 - 出入库管理</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
     <nav class="navbar">
-        <h2>航材库存管理</h2>
-        <a href="dashboard.html">首页</a>
-        <a href="components.html">元件管理</a>
-        <a href="inventory.html" class="active">出入库管理</a>
-        <a href="categories.html?v=20260716-2">分类管理</a>
-        <a href="suppliers.html">供应商管理</a>
-        <a href="prediction.html">智能分析</a>
-        <a href="profile.html">个人中心</a>
-        <span class="user-info">欢迎, <span id="currentUser">管理员</span> | <a href="logout">退出</a></span>
+        <div class="nav-brand">
+            <span class="nav-logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg></span>
+            <span class="nav-title">Aviation Inventory<small>航材库存管理系统</small></span>
+        </div>
+        <div class="nav-menu">
+            <a href="dashboard.html">首页</a>
+            <a href="components.html">元件管理</a>
+            <a href="inventory.html" class="active">出入库管理</a>
+            <a href="categories.html">分类管理</a>
+            <a href="suppliers.html">供应商管理</a>
+            <a href="prediction.html">智能分析</a>
+            <a href="profile.html">个人中心</a>
+        </div>
+        <div class="nav-actions">
+            <span class="nav-clock" id="navClock">--:--:--</span>
+            <span class="nav-bell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span class="bell-dot"></span></span>
+            <div class="nav-user">
+                <span class="nav-avatar" id="navAvatar">A</span>
+                <span class="nav-username" id="navUsername">欢迎, <b>管理员</b></span>
+            </div>
+            <a href="logout" class="nav-logout">退出</a>
+        </div>
     </nav>
 
     <div class="main-content">
-        <!-- 筛选面板 -->
-        <div class="panel" style="margin-bottom: 16px;">
-            <div class="panel-header">
-                <h3>记录筛选</h3>
-                <span class="panel-meta">// FILTER</span>
+        <div class="page-head reveal">
+            <div class="page-kicker">// INBOUND · OUTBOUND</div>
+            <h1>出入库管理</h1>
+            <p>全量账单与高效审计 · 高吞吐出入库流水记录</p>
+        </div>
+
+        <!-- KPI 概览 -->
+        <section class="stats-row">
+            <div class="kpi-card success reveal">
+                <div class="kpi-label"><span class="pulse-dot green"></span>今日入库</div>
+                <div class="kpi-value" style="color:var(--success)"><span id="kpiTodayIn">+0</span><span class="kpi-suffix">UNITS</span></div>
+                <div class="kpi-delta up">📦 INBOUND</div>
             </div>
-            <div style="padding: 16px; display: flex; gap: 12px; flex-wrap: wrap; align-items: center;">
+            <div class="kpi-card danger reveal">
+                <div class="kpi-label"><span class="pulse-dot red"></span>今日出库</div>
+                <div class="kpi-value" style="color:var(--danger)"><span id="kpiTodayOut">-0</span><span class="kpi-suffix">UNITS</span></div>
+                <div class="kpi-delta down">📤 OUTBOUND</div>
+            </div>
+            <div class="kpi-card reveal">
+                <div class="kpi-label">今日净变化</div>
+                <div class="kpi-value" style="color:var(--primary-bright)"><span id="kpiNet">+0</span><span class="kpi-suffix">NET</span></div>
+                <div class="kpi-delta">📈 IN - OUT</div>
+            </div>
+            <div class="kpi-card is-gradient warning reveal">
+                <div class="kpi-label"><span class="pulse-dot amber"></span>当前预警</div>
+                <div class="kpi-value" style="color:var(--warning)"><span id="kpiAlert">0</span><span class="kpi-suffix">ALERT</span></div>
+                <div class="kpi-delta" style="color:var(--warning)">⚠ LOW STOCK ITEMS</div>
+            </div>
+        </section>
+
+        <!-- 记录列表 -->
+        <div class="panel reveal">
+            <div class="panel-header">
+                <h3>出入库记录</h3>
+                <div class="panel-toolbar">
+                    <button class="btn btn-success btn-sm" onclick="showRecordModal('in')">+ 新增入库</button>
+                    <button class="btn btn-danger btn-sm" onclick="showRecordModal('out')">+ 新增出库</button>
+                </div>
+            </div>
+            <!-- 筛选工具栏 -->
+            <div class="filter-bar" style="padding: 16px 24px; display:flex; gap:10px; flex-wrap:wrap; align-items:center; border-bottom:1px solid var(--border);">
                 <select id="filterComponent" style="min-width: 200px;">
                     <option value="">全部元件</option>
                 </select>
@@ -37,26 +85,15 @@
                     <option value="in">入库</option>
                     <option value="out">出库</option>
                 </select>
-                <input type="date" id="filterStartDate" style="min-width: 140px;">
+                <input type="date" id="filterStartDate" style="min-width: 150px;">
                 <span style="color: var(--text-tertiary); font-family: var(--font-mono); font-size: 12px;">至</span>
-                <input type="date" id="filterEndDate" style="min-width: 140px;">
+                <input type="date" id="filterEndDate" style="min-width: 150px;">
                 <button class="btn btn-primary btn-sm" onclick="searchRecords()">查询</button>
-                <button class="btn btn-cancel btn-sm" onclick="resetFilter()">重置</button>
-            </div>
-        </div>
-
-        <!-- 记录列表 -->
-        <div class="panel">
-            <div class="panel-header">
-                <h3>出入库记录</h3>
-                <div class="panel-toolbar">
-                    <button class="btn btn-success btn-sm" onclick="showRecordModal('in')">+ 入库</button>
-                    <button class="btn btn-warning btn-sm" onclick="showRecordModal('out')">+ 出库</button>
-                </div>
+                <button class="btn btn-ghost btn-sm" onclick="resetFilter()">重置</button>
             </div>
             <table>
                 <thead>
-                    <tr><th>时间</th><th>元件编号</th><th>元件名称</th><th>类型</th><th>数量</th><th>操作人</th><th>备注</th></tr>
+                    <tr><th>时间</th><th>元件编号</th><th>元件名称</th><th>类型</th><th>变更数量</th><th>操作人</th><th>备注</th><th>操作</th></tr>
                 </thead>
                 <tbody id="recordBody"></tbody>
             </table>
@@ -68,80 +105,136 @@
         <div class="modal">
             <h3 id="recordTitle">入库操作</h3>
             <input type="hidden" id="recordType" value="in">
-            <div class="form-group"><label>选择元件 *</label><select id="recordComponentId"></select></div>
-            <div class="form-group"><label>数量 *</label><input type="number" id="recordQuantity" min="1" value="1"></div>
-            <div class="form-group"><label>操作人</label><input type="text" id="recordOperator"></div>
-            <div class="form-group"><label>备注</label><textarea id="recordRemark" placeholder="如: 采购入库 / 领用出库"></textarea></div>
+            <div class="form-group"><label class="field-label field-required">选择元件</label><select id="recordComponentId"></select></div>
+            <div class="form-group"><label class="field-label field-required">数量</label><input type="number" id="recordQuantity" min="1" value="1"></div>
+            <div class="form-group"><label class="field-label">操作人</label><input type="text" id="recordOperator"></div>
+            <div class="form-group"><label class="field-label">备注</label><textarea id="recordRemark" placeholder="如: 采购入库 / 领用出库"></textarea></div>
+            <div class="form-group stock-hint" id="stockHint" style="display:none;"></div>
             <div class="modal-actions">
-                <button class="btn btn-cancel" onclick="closeRecordModal()">取消</button>
+                <button class="btn btn-ghost" onclick="closeRecordModal()">取消</button>
                 <button class="btn btn-primary" id="recordSubmitBtn" onclick="saveRecord()">确认</button>
             </div>
         </div>
     </div>
 
     <script src="js/jquery-3.7.0.min.js"></script>
+    <script src="js/app.js"></script>
     <script>
         var user = sessionStorage.getItem('user');
         if (!user) { location.href = 'index.html'; }
         if (user) {
             var u = JSON.parse(user);
-            $('#currentUser').text(u.realName || u.username);
             $('#recordOperator').val(u.realName || u.username);
         }
 
-        function escapeHtml(value) {
-            return $('<div>').text(value == null ? '' : String(value)).html();
+        var escapeHtml = Aviation.escapeHtml;
+
+        function todayStr() {
+            var d = new Date();
+            return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
         }
 
         function renderRecords(list) {
             var html = '';
             for (var i = 0; i < list.length; i++) {
                 var r = list[i];
-                var tagClass = r.type === 'in' ? 'tag-in' : 'tag-out';
-                var tagText = r.type === 'in' ? '入库' : '出库';
-                html += '<tr><td>' + escapeHtml(r.createTime || '') + '</td><td>' + escapeHtml(r.partNumber || '') + '</td>'
+                var isIn = r.type === 'in';
+                var tagCls = isIn ? 'badge-success' : 'badge-danger';
+                var dotCls = isIn ? 'green' : 'red';
+                var tagText = isIn ? '入库' : '出库';
+                var qty = (isIn ? '+' : '-') + escapeHtml(r.quantity);
+                var qtyColor = isIn ? 'var(--success)' : 'var(--danger)';
+                html += '<tr><td class="mono" style="color:var(--text-secondary);">' + escapeHtml(r.createTime || '') + '</td>'
+                    + '<td class="mono">' + escapeHtml(r.partNumber || '') + '</td>'
                     + '<td>' + escapeHtml(r.componentName || '') + '</td>'
-                    + '<td><span class="tag ' + tagClass + '">' + tagText + '</span></td>'
-                    + '<td>' + escapeHtml(r.quantity) + '</td><td>' + escapeHtml(r.operator || '') + '</td>'
-                    + '<td>' + escapeHtml(r.remark || '') + '</td></tr>';
+                    + '<td><span class="badge ' + tagCls + '"><span class="pulse-dot ' + dotCls + '"></span>' + tagText + '</span></td>'
+                    + '<td style="text-align:right;"><span style="font-family:var(--font-mono);font-weight:700;font-size:1.05rem;color:' + qtyColor + ';">' + qty + '</span></td>'
+                    + '<td>' + escapeHtml(r.operator || '') + '</td>'
+                    + '<td style="color:var(--text-secondary);">' + escapeHtml(r.remark || '') + '</td>'
+                    + '<td><button class="btn-link view" onclick="alert(\'记录详情：' + escapeHtml(r.componentName||'') + ' ' + tagText + ' ' + escapeHtml(r.quantity) + ' 件\\n时间：' + escapeHtml(r.createTime||'') + '\\n操作人：' + escapeHtml(r.operator||'') + '\')">详情</button></td>'
+                    + '</tr>';
             }
-            $('#recordBody').html(html);
+            $('#recordBody').html(html || '<tr><td colspan="8"><div class="state-box state-empty"><span class="state-icon">∅</span><span class="state-text">暂无出入库记录</span></div></td></tr>');
         }
 
+        // KPI: 今日入库/出库/净变化/预警
+        function updateKpi(records) {
+            var today = todayStr();
+            var todayIn = 0, todayOut = 0;
+            for (var i = 0; i < records.length; i++) {
+                var r = records[i];
+                var day = (r.createTime || '').substring(0, 10);
+                if (day === today) {
+                    if (r.type === 'in') { todayIn += Number(r.quantity) || 0; }
+                    else { todayOut += Number(r.quantity) || 0; }
+                }
+            }
+            var net = todayIn - todayOut;
+            $('#kpiTodayIn').text('+' + todayIn);
+            $('#kpiTodayOut').text('-' + todayOut);
+            $('#kpiNet').text((net >= 0 ? '+' : '') + net);
+            $('#kpiNet').css('color', net >= 0 ? 'var(--success)' : 'var(--danger)');
+        }
+
+        function loadKpiAlerts() {
+            Aviation.requestJSON('component?action=lowstock').then(function(r) {
+                if (r.ok) { $('#kpiAlert').text((r.data || []).length); }
+            });
+        }
+
+        // 表格体三态
+        function bodyLoading(text) {
+            $('#recordBody').html('<tr><td colspan="8"><div class="state-box state-loading"><span class="state-spinner"></span><span class="state-text">' + escapeHtml(text || '正在接入记录数据...') + '</span></div></td></tr>');
+        }
+        function bodyError(text, retry) {
+            $('#recordBody').html('<tr><td colspan="8"><div class="state-box state-error"><span class="state-icon">!</span><span class="state-text">' + escapeHtml(text || '数据加载失败') + '</span>' + (retry ? '<button class="state-retry btn btn-sm btn-ghost">重试</button>' : '') + '</div></td></tr>');
+            if (retry) $('#recordBody .state-retry').on('click', retry);
+        }
+
+        var allRecords = [];
         function loadRecords() {
-            $.ajax({
-                url: 'record?action=list',
-                method: 'GET',
-                dataType: 'json',
-                cache: false
-            }).done(function(res) {
-                if (res.code === 200) {
-                    renderRecords(res.data || []);
-                }
+            bodyLoading();
+            Aviation.requestJSON('record?action=list').then(function(r) {
+                if (!r.ok) { bodyError('记录加载失败：' + r.msg, loadRecords); return; }
+                allRecords = r.data || [];
+                renderRecords(allRecords);
+                updateKpi(allRecords);
             });
         }
 
+        var componentStockMap = {};
         function loadComponentOptions() {
-            $.ajax({
-                url: 'component?action=list',
-                method: 'GET',
-                dataType: 'json',
-                cache: false
-            }).done(function(res) {
-                if (res.code === 200) {
-                    var html = '<option value="">-- 请选择元件 --</option>';
-                    var filterHtml = '<option value="">全部元件</option>';
-                    for (var i = 0; i < res.data.length; i++) {
-                        var c = res.data[i];
-                        html += '<option value="' + escapeHtml(c.id) + '">' + escapeHtml(c.partNumber) + ' - '
-                            + escapeHtml(c.name) + ' (库存:' + escapeHtml(c.stockQuantity) + ')</option>';
-                        filterHtml += '<option value="' + escapeHtml(c.id) + '">' + escapeHtml(c.partNumber)
-                            + ' - ' + escapeHtml(c.name) + '</option>';
-                    }
-                    $('#recordComponentId').html(html);
-                    $('#filterComponent').html(filterHtml);
+            Aviation.requestJSON('component?action=list').then(function(r) {
+                if (!r.ok) { Aviation.toast('元件列表加载失败：' + r.msg, 'error'); return; }
+                var html = '<option value="">-- 请选择元件 --</option>';
+                var filterHtml = '<option value="">全部元件</option>';
+                componentStockMap = {};
+                for (var i = 0; i < r.data.length; i++) {
+                    var c = r.data[i];
+                    componentStockMap[c.id] = c.stockQuantity;
+                    html += '<option value="' + escapeHtml(c.id) + '">' + escapeHtml(c.partNumber) + ' - '
+                        + escapeHtml(c.name) + ' (库存:' + escapeHtml(c.stockQuantity) + ')</option>';
+                    filterHtml += '<option value="' + escapeHtml(c.id) + '">' + escapeHtml(c.partNumber)
+                        + ' - ' + escapeHtml(c.name) + '</option>';
                 }
+                $('#recordComponentId').html(html);
+                $('#filterComponent').html(filterHtml);
             });
+        }
+
+        // 出库时提示当前库存与出库后剩余，避免误操作
+        function updateStockHint() {
+            var type = $('#recordType').val();
+            var cid = $('#recordComponentId').val();
+            var qty = parseInt($('#recordQuantity').val()) || 0;
+            if (type !== 'out' || !cid) { $('#stockHint').hide(); return; }
+            var stock = componentStockMap[cid];
+            if (stock === undefined) { $('#stockHint').hide(); return; }
+            var remain = stock - qty;
+            var remainColor = remain < 0 ? 'var(--danger)' : 'var(--primary-bright)';
+            var html = '<span class="field-label">当前库存 ' + escapeHtml(stock) + ' · 出库后剩余 <b style="color:' + remainColor + ';">' + remain + '</b></span>';
+            if (remain < 0) html += '<span style="display:block;margin-top:6px;color:var(--danger);font-size:12px;">⚠ 出库数量超过当前库存，将被拒绝</span>';
+            $('#stockHint').html(html).show();
         }
 
         function showRecordModal(type) {
@@ -149,21 +242,20 @@
             $('#recordTitle').text(type === 'in' ? '入库操作' : '出库操作');
             $('#recordQuantity').val(1);
             $('#recordRemark').val('');
+            $('#stockHint').hide();
             loadComponentOptions();
-            $('#recordModal').addClass('show');
+            Aviation.showModal('#recordModal');
         }
 
-        function closeRecordModal() { $('#recordModal').removeClass('show'); }
+        function closeRecordModal() { Aviation.hideModal('#recordModal'); }
 
         var recordSaving = false;
-
         function saveRecord() {
             if (recordSaving) { return; }
             var componentId = $('#recordComponentId').val();
             var quantity = parseInt($('#recordQuantity').val());
             if (!componentId) { alert('请选择元件'); return; }
             if (!quantity || quantity <= 0) { alert('数量必须大于0'); return; }
-
             var data = {
                 componentId: parseInt(componentId),
                 type: $('#recordType').val(),
@@ -171,38 +263,23 @@
                 operator: $('#recordOperator').val().trim(),
                 remark: $('#recordRemark').val().trim()
             };
-
             recordSaving = true;
             $('#recordSubmitBtn').prop('disabled', true).text('处理中...');
-
-            $.ajax({
-                url: 'record?action=add',
-                type: 'POST',
-                contentType: 'application/json',
-                data: JSON.stringify(data),
-                processData: false,
-                success: function(res) {
-                    if (res.code === 200) {
-                        closeRecordModal();
-                        loadRecords();
-                        loadComponentOptions();
-                        alert('操作成功，当前库存：' + res.stockQuantity);
-                    } else {
-                        alert(res.msg || '操作失败');
-                    }
-                },
-                error: function() {
-                    alert('服务器连接失败，请稍后重试');
-                },
-                complete: function() {
-                    recordSaving = false;
-                    $('#recordSubmitBtn').prop('disabled', false).text('确认');
+            Aviation.requestJSON('record?action=add', { method: 'POST', data: data }).then(function(r) {
+                if (r.ok) {
+                    closeRecordModal();
+                    loadRecords();
+                    loadComponentOptions();
+                    loadKpiAlerts();
+                    Aviation.toast('操作成功，当前库存：' + (r.raw ? r.raw.stockQuantity : ''), 'success');
+                } else {
+                    Aviation.toast('操作失败：' + r.msg, 'error');
                 }
+            }).finally(function() {
+                recordSaving = false;
+                $('#recordSubmitBtn').prop('disabled', false).text('确认');
             });
         }
-
-        loadRecords();
-        loadComponentOptions();
 
         function searchRecords() {
             var componentId = $('#filterComponent').val();
@@ -215,15 +292,10 @@
             if (startDate) params.push('startDate=' + startDate);
             if (endDate) params.push('endDate=' + endDate);
             var query = params.length ? '&' + params.join('&') : '';
-            $.ajax({
-                url: 'record?action=search' + query,
-                method: 'GET',
-                dataType: 'json',
-                cache: false
-            }).done(function(res) {
-                if (res.code === 200) {
-                    renderRecords(res.data || []);
-                }
+            bodyLoading('搜索中...');
+            Aviation.requestJSON('record?action=search' + query).then(function(r) {
+                if (!r.ok) { bodyError('搜索失败：' + r.msg, searchRecords); return; }
+                renderRecords(r.data || []);
             });
         }
 
@@ -234,6 +306,16 @@
             $('#filterEndDate').val('');
             loadRecords();
         }
+
+        // 出库库存提示联动
+        $('#recordComponentId').on('change', updateStockHint);
+        $('#recordQuantity').on('input', updateStockHint);
+        // 回车搜索 + 弹窗 Esc/遮罩
+        Aviation.bindEnterSearch('#filterComponent, #filterType, #filterStartDate, #filterEndDate', searchRecords);
+        Aviation.bindModal('#recordModal');
+        loadRecords();
+        loadComponentOptions();
+        loadKpiAlerts();
     </script>
 </body>
 </html>
